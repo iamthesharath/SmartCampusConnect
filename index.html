@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SRM Campus AI Assistant</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(135deg, #0f111a 0%, #1a1c2e 100%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+#chat-container {
+  width: 480px;
+  height: 700px;
+  background-color: #12142b;
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 0 40px rgba(52, 152, 219, 0.2);
+  border: 1px solid #1e2040;
+}
+
+/* Header */
+#chat-header {
+  background: linear-gradient(90deg, #1a1c35, #1e2245);
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid #2a2d50;
+}
+#chat-header .avatar {
+  width: 38px;
+  height: 38px;
+  background: linear-gradient(135deg, #3498db, #ff3f6c);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+#chat-header .info h2 {
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+}
+#chat-header .info p {
+  color: #7ec8e3;
+  font-size: 11px;
+  margin-top: 2px;
+}
+#online-dot {
+  width: 8px; height: 8px;
+  background: #2ecc71;
+  border-radius: 50%;
+  margin-left: auto;
+  flex-shrink: 0;
+  box-shadow: 0 0 6px #2ecc71;
+}
+
+/* Messages */
+#messages {
+  flex: 1;
+  padding: 16px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.message {
+  padding: 10px 14px;
+  border-radius: 14px;
+  max-width: 82%;
+  word-wrap: break-word;
+  font-size: 14px;
+  line-height: 1.5;
+  position: relative;
+  animation: fadeIn 0.2s ease;
+}
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+.user {
+  background: linear-gradient(135deg, #3498db, #2980b9);
+  align-self: flex-end;
+  color: white;
+  border-bottom-right-radius: 4px;
+}
+.bot {
+  background-color: #1e2245;
+  align-self: flex-start;
+  color: #e8eaf6;
+  border-bottom-left-radius: 4px;
+  border: 1px solid #2a2d50;
+}
+
+/* Feedback buttons */
+.feedback-row {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+}
+.feedback-btn {
+  background: none;
+  border: 1px solid #2a2d50;
+  border-radius: 20px;
+  padding: 2px 10px;
+  font-size: 12px;
+  cursor: pointer;
+  color: #888;
+  transition: all 0.2s;
+}
+.feedback-btn:hover { border-color: #3498db; color: #3498db; }
+.feedback-btn.voted { opacity: 0.5; cursor: default; pointer-events: none; }
+
+/* Typing indicator */
+#typing-indicator {
+  display: none;
+  align-self: flex-start;
+  background: #1e2245;
+  border: 1px solid #2a2d50;
+  border-radius: 14px;
+  border-bottom-left-radius: 4px;
+  padding: 12px 16px;
+}
+#typing-indicator span {
+  display: inline-block;
+  width: 7px; height: 7px;
+  background: #7ec8e3;
+  border-radius: 50%;
+  margin: 0 2px;
+  animation: bounce 1.2s infinite;
+}
+#typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+#typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes bounce {
+  0%, 60%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-6px); }
+}
+
+/* Suggested questions */
+#suggestions {
+  padding: 0 16px 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.suggestion-chip {
+  background: #1e2245;
+  border: 1px solid #2a2d50;
+  border-radius: 20px;
+  padding: 5px 12px;
+  font-size: 12px;
+  color: #7ec8e3;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.suggestion-chip:hover {
+  background: #3498db;
+  border-color: #3498db;
+  color: white;
+}
+
+/* Input area */
+#input-container {
+  display: flex;
+  border-top: 1px solid #1e2040;
+  background: #0f1020;
+  padding: 10px 12px;
+  gap: 8px;
+  align-items: center;
+}
+#question {
+  flex: 1;
+  border: 1px solid #2a2d50;
+  border-radius: 22px;
+  padding: 10px 16px;
+  font-size: 14px;
+  background: #1a1c35;
+  color: white;
+  outline: none;
+  transition: border-color 0.2s;
+}
+#question:focus { border-color: #3498db; }
+#question::placeholder { color: #555; }
+
+#mic-btn {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  background: #1e2245;
+  border: 1px solid #2a2d50;
+  cursor: pointer;
+  color: white;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+#mic-btn:hover { border-color: #3498db; }
+#mic-btn.listening {
+  background: #c0392b;
+  border-color: #e74c3c;
+  box-shadow: 0 0 12px rgba(231, 76, 60, 0.6);
+  animation: pulse 1s infinite;
+}
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+
+#send-btn {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #3498db, #2980b9);
+  border: none;
+  cursor: pointer;
+  color: white;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s, box-shadow 0.15s;
+  flex-shrink: 0;
+}
+#send-btn:hover { transform: scale(1.08); box-shadow: 0 4px 14px rgba(52,152,219,0.4); }
+#send-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+/* Voice toggle in header */
+#voice-toggle {
+  background: none;
+  border: 1px solid #2a2d50;
+  border-radius: 12px;
+  padding: 3px 10px;
+  font-size: 11px;
+  color: #7ec8e3;
+  cursor: pointer;
+  margin-left: 8px;
+  transition: all 0.2s;
+}
+#voice-toggle.active { background: #1a3a4a; border-color: #3498db; color: #3498db; }
+
+/* Scrollbar */
+#messages::-webkit-scrollbar { width: 5px; }
+#messages::-webkit-scrollbar-thumb { background: #2a2d50; border-radius: 4px; }
+</style>
+</head>
+<body>
+<div id="chat-container">
+
+  <!-- Header -->
+  <div id="chat-header">
+    <div class="avatar">🎓</div>
+    <div class="info">
+      <h2>SRM Campus Assistant</h2>
+      <p>Ask me about faculty, buildings, departments & more</p>
+    </div>
+    <div id="online-dot"></div>
+    <button id="voice-toggle" title="Toggle auto-speak">🔇 Mute</button>
+  </div>
+
+  <!-- Messages -->
+  <div id="messages">
+    <!-- Welcome message injected by JS -->
+  </div>
+
+  <!-- Typing indicator (inside messages scroll area) -->
+  <div id="typing-indicator">
+    <span></span><span></span><span></span>
+  </div>
+
+  <!-- Suggested questions -->
+  <div id="suggestions">
+    <div class="suggestion-chip" onclick="askSuggestion(this)">Who is the CSE HoD?</div>
+    <div class="suggestion-chip" onclick="askSuggestion(this)">Where is the library?</div>
+    <div class="suggestion-chip" onclick="askSuggestion(this)">Who is the Dean of Engineering?</div>
+    <div class="suggestion-chip" onclick="askSuggestion(this)">Tell me about Tech Park</div>
+    <div class="suggestion-chip" onclick="askSuggestion(this)">ECE department head?</div>
+  </div>
+
+  <!-- Input -->
+  <div id="input-container">
+    <button id="mic-btn" title="Hold to speak">🎤</button>
+    <input type="text" id="question" placeholder="Ask about SRM campus…" autocomplete="off" />
+    <button id="send-btn" title="Send">&#10148;</button>
+  </div>
+
+</div>
+
+<script>
+const messagesDiv    = document.getElementById("messages");
+const typingDiv      = document.getElementById("typing-indicator");
+const questionInput  = document.getElementById("question");
+const sendBtn        = document.getElementById("send-btn");
+const micBtn         = document.getElementById("mic-btn");
+const voiceToggleBtn = document.getElementById("voice-toggle");
+const suggestionsDiv = document.getElementById("suggestions");
+
+const history = [];
+let autoSpeak = true;   // speaker on by default
+
+// ── Voice Toggle ──────────────────────────────────────────
+voiceToggleBtn.classList.add("active");
+voiceToggleBtn.textContent = "🔊 Speak";
+voiceToggleBtn.addEventListener("click", () => {
+  autoSpeak = !autoSpeak;
+  voiceToggleBtn.textContent = autoSpeak ? "🔊 Speak" : "🔇 Mute";
+  voiceToggleBtn.classList.toggle("active", autoSpeak);
+  if (!autoSpeak) window.speechSynthesis.cancel();
+});
+
+// ── Text-to-Speech ────────────────────────────────────────
+function speak(text) {
+  if (!autoSpeak || !window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const clean = text.replace(/[😊🎓]/gu, "").trim();
+  const utt = new SpeechSynthesisUtterance(clean);
+  utt.rate  = 1.0;
+  utt.pitch = 1.0;
+  utt.lang  = "en-IN";   // Indian English accent
+  // Prefer a female voice if available
+  const voices = window.speechSynthesis.getVoices();
+  const preferred = voices.find(v => v.lang.startsWith("en") && v.name.toLowerCase().includes("female"))
+                 || voices.find(v => v.lang.startsWith("en"));
+  if (preferred) utt.voice = preferred;
+  window.speechSynthesis.speak(utt);
+}
+// Load voices (Chrome loads them async)
+window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+
+// ── Speech-to-Text (Web Speech API) ──────────────────────
+let recognition = null;
+if ("webkitSpeechRecognition" in window || "SpeechRecognition" in window) {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  recognition = new SR();
+  recognition.lang = "en-IN";
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+
+  recognition.onresult = (e) => {
+    const transcript = e.results[0][0].transcript;
+    questionInput.value = transcript;
+    micBtn.classList.remove("listening");
+    micBtn.textContent = "🎤";
+    sendQuestion();
+  };
+  recognition.onerror  = () => { micBtn.classList.remove("listening"); micBtn.textContent = "🎤"; };
+  recognition.onend    = () => { micBtn.classList.remove("listening"); micBtn.textContent = "🎤"; };
+} else {
+  micBtn.title = "Voice input not supported in this browser (use Chrome)";
+  micBtn.style.opacity = "0.4";
+}
+
+micBtn.addEventListener("click", () => {
+  if (!recognition) return;
+  if (micBtn.classList.contains("listening")) {
+    recognition.stop();
+  } else {
+    recognition.start();
+    micBtn.classList.add("listening");
+    micBtn.textContent = "⏹";
+  }
+});
+
+// ── UI Helpers ────────────────────────────────────────────
+window.addEventListener("DOMContentLoaded", () => {
+  addBotMessage(
+    "Hi! I'm the SRM Campus AI Assistant. Ask me about faculty, buildings, departments, facilities, or anything else about campus. 😊",
+    null, null
+  );
+});
+
+function showTyping() {
+  typingDiv.style.display = "flex";
+  messagesDiv.scrollTop = messagesDiv.scrollHeight;
+}
+function hideTyping() {
+  typingDiv.style.display = "none";
+}
+
+function addUserMessage(text) {
+  const div = document.createElement("div");
+  div.className = "message user";
+  div.textContent = text;
+  messagesDiv.appendChild(div);
+  messagesDiv.scrollTop = messagesDiv.scrollHeight;
+}
+
+function addBotMessage(text, question, rawAnswer) {
+  const wrapper = document.createElement("div");
+  wrapper.style.cssText = "display:flex;flex-direction:column;align-self:flex-start;max-width:82%";
+
+  const div = document.createElement("div");
+  div.className = "message bot";
+  wrapper.appendChild(div);
+
+  // Typewriter effect — speak when done
+  let i = 0;
+  function typeWriter() {
+    if (i < text.length) {
+      div.textContent += text.charAt(i++);
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+      setTimeout(typeWriter, 14);
+    } else if (question !== null) {
+      speak(text);   // speak after typewriter finishes
+    }
+  }
+  typeWriter();
+
+  // Feedback buttons
+  if (question !== null) {
+    const row = document.createElement("div");
+    row.className = "feedback-row";
+    const thumbUp   = document.createElement("button");
+    const thumbDown = document.createElement("button");
+    thumbUp.className = thumbDown.className = "feedback-btn";
+    thumbUp.textContent   = "👍 Helpful";
+    thumbDown.textContent = "👎 Not helpful";
+
+    function vote(rating) {
+      thumbUp.classList.add("voted");
+      thumbDown.classList.add("voted");
+      thumbUp.textContent   = rating === "good" ? "👍 Thanks!"  : "👍 Helpful";
+      thumbDown.textContent = rating === "bad"  ? "👎 Noted!"   : "👎 Not helpful";
+      sendFeedback(question, rawAnswer, rating);
+    }
+    thumbUp.addEventListener("click",   () => vote("good"));
+    thumbDown.addEventListener("click", () => vote("bad"));
+    row.appendChild(thumbUp);
+    row.appendChild(thumbDown);
+    wrapper.appendChild(row);
+  }
+
+  messagesDiv.appendChild(wrapper);
+  messagesDiv.scrollTop = messagesDiv.scrollHeight;
+}
+
+async function sendFeedback(question, answer, rating) {
+  try {
+    await fetch("/feedback", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question, answer, rating }),
+    });
+  } catch (_) {}
+}
+
+// ── Send Message ──────────────────────────────────────────
+async function sendQuestion() {
+  const question = questionInput.value.trim();
+  if (!question) return;
+
+  suggestionsDiv.style.display = "none";
+  addUserMessage(question);
+  questionInput.value = "";
+  sendBtn.disabled = true;
+  showTyping();
+  history.push({ role: "user", content: question });
+
+  try {
+    const response = await fetch("/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: question, history }),
+    });
+
+    hideTyping();
+    if (!response.ok) throw new Error("Server error");
+
+    const data   = await response.json();
+    const answer = data.response || "Sorry, I couldn't get a response.";
+
+    history.push({ role: "assistant", content: answer });
+    if (history.length > 10) history.splice(0, 2);
+
+    addBotMessage(answer, question, answer);
+
+  } catch (err) {
+    hideTyping();
+    addBotMessage("Sorry, I couldn't connect to the server. Please try again. 😊", null, null);
+  }
+
+  sendBtn.disabled = false;
+  questionInput.focus();
+}
+
+function askSuggestion(chip) {
+  questionInput.value = chip.textContent;
+  sendQuestion();
+}
+
+sendBtn.addEventListener("click", sendQuestion);
+questionInput.addEventListener("keydown", e => { if (e.key === "Enter") sendQuestion(); });
+</script>
+</body>
+</html>

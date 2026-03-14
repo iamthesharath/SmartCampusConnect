@@ -1,0 +1,59 @@
+Dean Names -2026
+{
+Faculty of Engineering and Technology : Dr. Leenus Jesu Martin M.
+Faculty of Management : Dr. Shenbagaraman V.M. (Dean i/c)
+College of Science and Humanities : Dr. A. Duraiswamy
+SRM School of Law : Prof. P. Sree Sudha
+Medical (SRM Medical College Hospital and Research Centre) : Dr. R. Jayanthi
+Allied Health Sciences : Dr. D. Jagadeswaran
+College of Agricultural Sciences : Dr. Jawaharlal M
+Medical Research : Dr. Rajiv Janardhanan 
+}
+Bachelors in Technology (B.Tech) Departmental Heads (HoDs) - 2026
+{
+Computer Science and Engineering (CSE) : Dr. J.T. Winowlin Jappes
+Computer Technology (C.Tech) : Dr. M. Murali
+Multimedia Technology (M.Tech) : Dr. R. Annie Uthra
+Computing Technologies : Dr. Niranjana G.
+Networking and Communications : Dr. Lakshmi M.
+Computational Intelligence : Dr. Annie Uthra R.
+Data Science and Business Systems : Dr. Kavitha V. 
+Biotechnology : Dr. S. Sahabudeen
+Biomedical Engineering : Dr. U. Snekhalatha
+Chemical Engineering : Dr. Vishali S.
+Genetic Engineering : Dr. S. Kirankumar
+Food Technology : Dr. Periyar Selvam S. 
+Electrical and Electronics Engineering (EEE) : Dr. Sridhar R.
+Electronics and Communication Engineering (ECE) : Dr. Sangeetha M.
+Electronics & Instrumentation Engineering (EIE) : Dr. Joselin Retna Kumar G. 
+Mechanical Engineering : Dr. Suresh Kumar K.
+Automobile Engineering : Dr. Kamalakkannan K.
+Aerospace Engineering : Dr. Ganapathy Subramanian L R.
+Mechatronics Engineering : Dr. T. Muthuramalingam 
+Civil Engineering : Dr. Ravichandran P T. 
+}
+Faulty of Science and Humanities (FSH) Departmental Heads (HoDs) - 2026
+{
+Biotechnology: Dr. Jesu Arockia Raj A.
+Biochemistry: Dr. Nithya T G.
+Computer Applications: Dr. Jayashree R.
+Computer Science: Dr. Muthulakshmi P.
+Commerce: Dr. Kavitha A.
+Corporate Secretaryship and Accounting & Finance: Dr. Sridharan R.
+Visual Communication: Dr. Padmanabhan T.
+Journalism and Mass Communication: Dr. Praveen Kumar P.
+Mathematics and Statistics: Dr. S. Lakshmi Priya
+English: Dr. Karthiga S.V.
+Tamil: Dr. Saraswathy S.
+Hindi: Dr. Md. Shwahidul Islam
+French: Mr. K. Kumaravel
+Fashion Designing: Dr. R. Priyanka
+Career Development: Dr. Deepalakshmi S.
+Physical Education & Sports Sciences: Dr. S.J. Albert Chandrasekar
+Yoga: Dr. M. Senthil Kumar
+School of Teacher Education and Research: Dr. N. Prema
+Social Work: Dr. M. Mathew Arumai
+Defence and Strategic Studies: Mr. Beno Jones J.
+Psychology: Mrs. Aarthi C.
+Economics: Dr. Prakash V.
+} 

@@ -1,0 +1,22 @@
+# Environment — never commit real API keys
+.env
+
+# Python virtual environment
+venv/
+.venv/
+env/
+
+# Generated files — run ingest.py to rebuild
+faiss_db/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Runtime logs
+feedback_log.jsonl
+
+# OS files
+.DS_Store
+Thumbs.db
